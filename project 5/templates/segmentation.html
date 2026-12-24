@@ -1,0 +1,16 @@
+{% extends "index.html" %}
+{% block body %}<h1>Clustering results</h1>
+<form method="post" class="panel row g-2 mx-0 mb-3"><h2 class="h5">Predict a cluster</h2><input type="hidden" name="csrf" value="{{ session.csrf }}">
+{% for key,label,type,max in fields %}<label class="col-6 col-md">{{ label }}<input class="form-control" type="number" name="{{ key }}" min="0" max="{{ max }}" step="{{ 1 if key in ['bedrooms'] else 'any' }}" value="{{ new.get(key,'') }}" required></label>{% endfor %}
+<div class="col-12"><button class="btn btn-primary">Predict cluster</button></div>
+{% if predicted %}<div class="alert alert-success mb-0">This property belongs to <strong>Cluster {{ predicted }}</strong>.</div>{% endif %}</form>
+{% if stats %}<div class="row g-3 mb-3">{% for s in stats %}<div class="col-md-4"><div class="panel h-100"><h2 class="h5">Cluster {{ s.cluster }}: {{ s.count }} properties</h2>
+{% for key,label,type,max in fields %}<div>Average {{ label|lower }}: {{ '{:,.1f}'.format(s[key]) }}</div>{% endfor %}<ul class="mt-2">{% for t in s.traits %}<li>{{ t }}</li>{% endfor %}</ul></div></div>{% endfor %}</div>
+<div class="panel mb-3"><h2 class="h5">Visits and price</h2><canvas id="plot"></canvas></div>
+<div class="panel table-responsive" style="max-height:420px"><table class="table"><tr><th>Property</th><th>Visits</th><th>Purchases</th><th>Price</th><th>Cluster</th></tr>
+{% for c in properties %}<tr><td>{{ c.name }}</td><td>{{ c.visits }}</td><td>{{ c.purchases }}</td><td>{{ c.price }}</td><td>{{ c.cluster }}</td></tr>{% endfor %}</table></div>
+{% else %}<p>Add at least 3 properties with different values to run segmentation.</p>{% endif %}{% endblock %}
+{% block scripts %}{% if stats %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>const rows={{ properties|tojson }};
+new Chart(document.getElementById('plot'),{type:'scatter',data:{datasets:['#4a4db0','#d18a00','#16857a'].map((color,i)=>({label:'Cluster '+(i+1),backgroundColor:color,pointStyle:['circle','triangle','rect'][i],radius:5,
+data:rows.filter(r=>r.cluster===i+1).map(r=>({x:r.visits,y:r.price}))}))},options:{scales:{x:{title:{display:true,text:'Website visits'}},y:{title:{display:true,text:'Price amount'}}}}});</script>{% endif %}{% endblock %}

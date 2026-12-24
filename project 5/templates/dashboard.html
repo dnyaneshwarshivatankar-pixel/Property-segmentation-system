@@ -1,0 +1,12 @@
+{% extends "index.html" %}
+{% block body %}<h1>Dashboard</h1><div class="row g-3 mb-3">
+{% for label,value in [('Total properties',total),('Total clusters',stats|length),('Average price','{:,.0f}'.format(totals.price/total if total else 0)),
+('Average area (sq ft)','{:,.0f}'.format(totals.area/total if total else 0)),('Smallest area',areas|min if areas else 0),('Largest area',areas|max if areas else 0)] %}
+<div class="col-6 col-md-4"><div class="panel h-100">{{ label }}<h2 class="h4">{{ value }}</h2></div></div>{% endfor %}</div>
+{% if stats %}<div class="row g-3">{% for id,title in [('count','Cluster distribution'),('price','Average price'),('area','Average area'),('transport_km','Average distance to transport (km)')] %}
+<div class="col-md-6"><div class="panel"><h2 class="h5">{{ title }}</h2><canvas id="{{ id }}"></canvas></div></div>{% endfor %}</div>
+{% else %}<p>Add at least 3 different properties to see charts.</p>{% endif %}{% endblock %}
+{% block scripts %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>const stats={{ stats|tojson }};
+if(stats.length)for(const key of ['count','price','area','transport_km'])new Chart(document.getElementById(key),{type:key==='count'?'doughnut':'bar',
+data:{labels:stats.map(s=>'Cluster '+s.cluster),datasets:[{label:key.replace('_',' '),data:stats.map(s=>s[key]),backgroundColor:['#4a4db0','#d18a00','#16857a']}]}});</script>{% endblock %}

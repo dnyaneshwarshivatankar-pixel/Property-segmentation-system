@@ -1,0 +1,13 @@
+{% extends "index.html" %}
+{% block body %}<div class="panel mx-auto" style="max-width:640px"><h1 class="h3">Help chatbot</h1>
+<div id="log" class="border rounded p-2 mb-2 overflow-auto" style="height:320px" aria-live="polite"></div>
+{% for q in ['What is property segmentation?','Explain the clusters','How do I add a property?'] %}<button class="btn btn-sm btn-outline-secondary mb-2" onclick="ask(this.textContent)">{{ q }}</button>
+{% endfor %}<form id="chat" class="input-group"><input id="msg" class="form-control" maxlength="300" aria-label="Message" required><button class="btn btn-primary">Send</button></form></div>{% endblock %}
+{% block scripts %}<script>
+const log=document.getElementById('log');
+function add(who,text){const p=document.createElement('p');p.textContent=who+': '+text;log.append(p);log.scrollTop=log.scrollHeight}
+async function ask(message){add('You',message);
+try{const r=await fetch('/chatbot',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':{{ session.csrf|tojson }}},body:JSON.stringify({message})});
+if(!r.ok)throw 0;add('Assistant',(await r.json()).reply)}catch{add('Assistant','Could not get a reply. Reload and try again.')}}
+document.getElementById('chat').onsubmit=e=>{e.preventDefault();ask(msg.value);msg.value=''};
+</script>{% endblock %}
